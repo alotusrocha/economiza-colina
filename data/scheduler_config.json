@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "frequency": "twice_weekly",
+  "daysOfWeek": [
+    "tuesday",
+    "thursday"
+  ],
+  "daysOfWeekLabel": "Terça-feira e Quinta-feira",
+  "timeBRT": "08:30",
+  "timezone": "America/Sao_Paulo",
+  "lastRunAt": "2026-11-30T08:36:10-03:00",
+  "lastRunStatus": "success_with_review_items",
+  "nextScheduledRunAt": "2026-12-01T08:30:00-03:00",
+  "persistentMechanism": "Windows Task Scheduler (schtasks) / Cron / Netlify Scheduled Function",
+  "pilotNeighborhood": "Colina de Laranjeiras, Serra (ES)",
+  "lastTrigger": "cli_collect_now"
+}

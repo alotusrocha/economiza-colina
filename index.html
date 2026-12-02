@@ -8,14 +8,13 @@
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
-
     gtag('config', 'G-HBPYWFMXKQ');
   </script>
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description"
-    content="Economiza Colina - Comparador de preços e promoções de supermercados em Colina de Laranjeiras e imediações na Serra/ES.">
+    content="Economiza Colina - Comparador de preços, encartes e ofertas verificadas por vizinhos nos supermercados de Colina de Laranjeiras, Serra/ES.">
   <title>Economiza Colina | Comparador de Preços no Bairro</title>
 
   <!-- Favicon / Ícone da Aba e PWA -->
@@ -35,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261028_v5">
+  <link rel="stylesheet" href="css/styles.css?v=20261130_v1">
 </head>
 
 <body>
@@ -44,23 +43,28 @@
   <header class="header-main">
     <div class="container">
       <nav class="navbar" style="padding: 12px 0;">
-        <a href="#" class="logo" id="mainLogoLink">
+        <a href="#" class="logo" id="mainLogoLink" onclick="clearSearchFilters(); return false;">
           <div class="logo-icon" style="width: 38px; height: 38px; font-size: 1.2rem;">🛒</div>
           <div class="logo-text">
             <span class="logo-title" style="font-size: 1.2rem;">Economiza<span>Colina</span></span>
-            <span class="logo-subtitle" id="topBarUpdateDate">📍 Colina de Laranjeiras • Outubro/2026</span>
+            <span class="logo-subtitle" id="topBarUpdateDate">📍 Colina de Laranjeiras • Serra/ES</span>
           </div>
         </a>
 
-        <div class="nav-actions" style="gap: 8px;">
-          <button class="btn-header btn-encartes" onclick="openTipModal()" id="btnOpenTipModal"
+        <div class="nav-actions" style="gap: 8px; flex-wrap: wrap;">
+          <button class="btn-header btn-encartes" onclick="openSawOfferModal()" id="btnOpenTipModal"
             style="padding: 7px 14px; font-size: 0.84rem; background: #10b981; color: white; border-color: #059669; font-weight: 800;">
-            ➕ <span class="btn-text">Adicionar Produto</span>
+            📸 <span class="btn-text">Vi uma oferta</span>
           </button>
           <button class="btn-header btn-encartes"
             onclick="document.getElementById('encartesSection').scrollIntoView({behavior: 'smooth'})"
             id="btnEncartesNav" style="padding: 7px 12px; font-size: 0.82rem;">
             📄 <span class="btn-text">Encartes</span>
+          </button>
+          <button class="btn-header btn-encartes" onclick="openAdminPanelModal()" id="btnOpenAdminPanel"
+            style="padding: 7px 12px; font-size: 0.82rem; background: #1e293b; color: #38bdf8; border-color: #334155; font-weight: 700;">
+            ⚙️ <span class="btn-text">Painel</span>
+            <span id="adminReviewBadge" style="background: #f59e0b; color: #000; font-size: 0.7rem; font-weight: 900; padding: 1px 6px; border-radius: 10px; margin-left: 4px;">0</span>
           </button>
           <button class="btn-header btn-cart" onclick="openCartModal()" id="btnOpenCart"
             style="padding: 7px 14px; font-size: 0.84rem;">
@@ -72,26 +76,26 @@
     </div>
   </header>
 
-  <!-- Clean & Compact Hero Section (Search + Supermarkets Only) -->
+  <!-- Clean & Compact Hero Section (Search + Filiais do Piloto) -->
   <section class="hero-section" style="padding: 20px 0 22px;">
     <div class="container">
-      <div class="hero-content" style="max-width: 720px;">
+      <div class="hero-content" style="max-width: 760px;">
         <h1 class="hero-title" style="font-size: 1.55rem; margin-bottom: 12px;">
-          Compare preços nos supermercados <span>do bairro</span>
+          Compare preços vigentes nos supermercados <span>de Colina de Laranjeiras</span>
         </h1>
 
         <!-- Search Bar -->
         <form class="search-box-wrapper" id="searchForm" onsubmit="executeSearch(event); return false;"
           style="margin-bottom: 12px;">
           <input type="text" class="search-input" id="searchInput"
-            placeholder="O que você procura hoje? (ex: Arroz, Café, Contrafilé, Leite...)"
+            placeholder="O que você procura hoje? (ex: Ovo Dúzia, Arroz 5kg, Café, Leite...)"
             aria-label="Pesquisar ofertas de produtos" oninput="onSearchInput(this.value)">
           <button type="submit" class="search-btn" id="btnSearchSubmit" onclick="executeSearch(event)">
             🔍 Buscar
           </button>
         </form>
 
-        <!-- Supermarkets Quick Filter Chips -->
+        <!-- Supermarkets / Branches Quick Filter Chips -->
         <div class="market-chips" id="marketChipsContainer" style="margin-top: 8px;">
           <!-- Renderizado via JS -->
         </div>
@@ -109,32 +113,37 @@
       </div>
     </section>
 
-    <!-- Product Comparison Section (First & Immediate!) -->
+    <!-- Espaço Semanal de Destaque Patrocinado Identificado (Seção 7) -->
+    <section id="sponsoredHighlightContainer" aria-label="Destaque Patrocinado da Semana" style="margin-bottom: 18px;">
+      <!-- Renderizado dinamicamente via JS quando vigente e válido -->
+    </section>
+
+    <!-- Product Comparison Section -->
     <section>
       <div class="section-header"
         style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
         <div>
-          <h2 class="section-title" style="font-size: 1.25rem;">🏷️ Ofertas & Comparativo de Preços</h2>
-          <span class="section-count" id="productCount">Carregando ofertas...</span>
+          <h2 class="section-title" style="font-size: 1.25rem;">🏷️ Ofertas Vigentes & Comparativo por Filial</h2>
+          <span class="section-count" id="productCount">Carregando ofertas vigentes...</span>
         </div>
 
-        <!-- Subtle Source Filter Pills + Botão Adicionar Produto -->
+        <!-- Unified "Vi uma oferta" + Origin & Channel Filters -->
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;" id="sourceFiltersContainer">
-          <button onclick="openTipModal()"
+          <button onclick="openSawOfferModal()"
             style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; padding: 6px 14px; border-radius: 14px; font-size: 0.78rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);">
-            ➕ Adicionar Produto
+            📸 Vi uma oferta
           </button>
           <button class="source-filter-btn active" id="source-filter-all" onclick="filterBySource('all')"
             style="background: #0f172a; color: white; border: 1px solid #0f172a; padding: 4px 10px; border-radius: 14px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
-            Todas (543)
+            Todas
           </button>
           <button class="source-filter-btn" id="source-filter-encarte" onclick="filterBySource('encarte')"
             style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 14px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
-            📸 Fotos Loja & Encartes (29)
+            👤 Vizinhos & Encartes
           </button>
           <button class="source-filter-btn" id="source-filter-scraper" onclick="filterBySource('scraper')"
             style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 14px; font-size: 0.74rem; font-weight: 700; cursor: pointer;">
-            🌐 Pesquisa Online (514)
+            🌐 Preço Online
           </button>
         </div>
       </div>
@@ -145,13 +154,12 @@
       </div>
     </section>
 
-    <!-- Brochure / Encartes Section (Below Products) -->
+    <!-- Brochure / Encartes Section -->
     <section class="encartes-section" id="encartesSection" style="margin-top: 36px;">
       <div class="encartes-header">
         <div>
-          <h2 style="font-size: 1.3rem; font-weight: 800; color: white;">📄 Encartes Oficiais de Outubro/2026</h2>
-          <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 4px;">Toque em um encarte para ampliar e conferir as
-            promoções na íntegra.</p>
+          <h2 style="font-size: 1.3rem; font-weight: 800; color: white;">📄 Encartes Oficiais & Etiquetas Verificadas</h2>
+          <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 4px;">Toque em um encarte ou foto de gôndola para ampliar e conferir a evidência original.</p>
         </div>
       </div>
 
@@ -160,7 +168,7 @@
       </div>
     </section>
 
-    <!-- Smart Shopping List Optimizer Section (Moved to Footer / Bottom Area Below Promotional Prices) -->
+    <!-- Smart Shopping List Optimizer Section -->
     <section id="listOptimizerSection" style="margin: 32px 0 28px;"
       aria-label="Otimizador de Lista de Compras do Cliente">
       <div
@@ -170,19 +178,18 @@
           <div>
             <h2
               style="font-size: 1.2rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
-              <span>📝</span> Comparar Lista de Compras Completa
+              <span>📝</span> Comparar Lista de Compras por Cobertura e Condição
             </h2>
             <p style="font-size: 0.84rem; color: #64748b; margin-top: 2px;">
-              Cole vários itens de uma vez para descobrir em qual supermercado sua compra inteira sai mais barata.
+              Cole vários itens (ex: "2x Leite Condensado", "Ovo Dúzia", "Arroz 5kg"). Cestas parciais são rotuladas e nunca vencem cestas completas por falta de item.
             </p>
           </div>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px;" class="list-optimizer-grid">
-          <!-- Input Column -->
           <div>
             <textarea id="listTextarea" rows="5"
-              placeholder="Digite ou cole um item por linha:&#10;Arroz 5kg&#10;Feijão preto&#10;Café&#10;Leite&#10;Manteiga"
+              placeholder="Digite um item por linha (use 2x para testar '2 por R$ 10'):&#10;2x Leite Condensado Damare&#10;Ovo Dúzia&#10;Arroz 5kg&#10;Café&#10;Manteiga"
               style="width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; color: #0f172a; font-size: 0.88rem; resize: vertical; font-family: inherit; box-sizing: border-box; outline: none;"></textarea>
 
             <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
@@ -197,21 +204,19 @@
             </div>
           </div>
 
-          <!-- Results Column -->
           <div id="listOptimizationResults"
             style="background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; min-height: 150px; display: flex; flex-direction: column; justify-content: center;">
             <div style="text-align: center; color: #94a3b8;">
               <div style="font-size: 1.8rem; margin-bottom: 6px;">🛒</div>
-              <div style="font-weight: 700; font-size: 0.9rem; color: #cbd5e1;">Resultado da comparação</div>
-              <div style="font-size: 0.78rem; margin-top: 4px;">Cole sua lista ao lado e clique em "Calcular Melhor
-                Mercado".</div>
+              <div style="font-weight: 700; font-size: 0.9rem; color: #cbd5e1;">Resultado da comparação com cobertura</div>
+              <div style="font-size: 0.78rem; margin-top: 4px;">Cole sua lista ao lado e clique em "Calcular Melhor Mercado".</div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Clean Community Footer Bar -->
+    <!-- Clean Community Footer Bar (Unified "Vi uma oferta") -->
     <section class="community-section" style="border-radius: 14px; margin-bottom: 24px; border: 1px solid #e2e8f0;">
       <div class="community-wrapper" style="padding: 10px 16px;">
         <div class="community-title">
@@ -220,7 +225,7 @@
         <div id="communityTipsContainer" style="display: flex; gap: 10px; flex: 1;">
           <!-- Renderizado via JS -->
         </div>
-        <button class="btn-add-tip" onclick="openTipModal()">+ Informar Oferta</button>
+        <button class="btn-add-tip" onclick="openSawOfferModal()">📸 Vi uma oferta</button>
       </div>
     </section>
 
@@ -231,14 +236,12 @@
     <div class="modal-container">
       <div class="modal-header">
         <div class="modal-title" id="cartModalTitle">
-          🛒 Sua Cesta de Compras Inteligente
+          🛒 Sua Cesta de Compras & Comparador por Filial
         </div>
         <button class="btn-close-modal" onclick="closeCartModal()" aria-label="Fechar Modal">&times;</button>
       </div>
 
-      <div class="modal-body" id="cartModalBody">
-        <!-- Renderizado dinamicamente pelo cart.js -->
-      </div>
+      <div class="modal-body" id="cartModalBody"></div>
 
       <div class="modal-footer" id="cartFooter" style="display: none; flex-wrap: wrap; gap: 10px;">
         <button class="btn-whatsapp" onclick="cart.shareWhatsApp()" id="btnShareWhatsApp">
@@ -256,20 +259,17 @@
     </div>
   </div>
 
-  <!-- MODAL: Cartão Visual de Economia para WhatsApp / Stories -->
+  <!-- MODAL: Cartão Visual de Economia / Oferta Compartilhável -->
   <div class="modal-overlay" id="savingsCardModal" role="dialog" aria-labelledby="savingsCardTitle">
     <div class="modal-container"
-      style="max-width: 450px; background: #0f172a; color: white; text-align: center; border: 1px solid #334155;">
+      style="max-width: 480px; background: #0f172a; color: white; text-align: center; border: 1px solid #334155;">
       <div class="modal-header" style="border-bottom: 1px solid #334155;">
         <div class="modal-title" id="savingsCardTitle" style="color: #34d399;">
-          ✨ Cartão de Economia do Bairro
+          ✨ Cartão Compartilhável do Bairro
         </div>
         <button class="btn-close-modal" onclick="closeSavingsCardModal()" aria-label="Fechar Modal">&times;</button>
       </div>
-
-      <div class="modal-body" id="savingsCardModalBody" style="padding: 20px;">
-        <!-- Renderizado dinamicamente pelo cart.js -->
-      </div>
+      <div class="modal-body" id="savingsCardModalBody" style="padding: 20px;"></div>
     </div>
   </div>
 
@@ -278,170 +278,270 @@
     <div class="modal-container encarte-viewer-content" style="background: #0f172a;">
       <div class="modal-header" style="background: transparent; border-bottom: 1px solid #334155;">
         <div class="modal-title" id="encarteViewerTitle" style="color: white;">
-          📄 Encarte Oficial em Alta Definição
+          📄 Evidência Oficial em Alta Definição
         </div>
         <button class="btn-close-modal" onclick="closeEncarteModal()" aria-label="Fechar Encarte">&times;</button>
       </div>
-
-      <div class="modal-body" id="encarteViewerBody">
-        <!-- Conteúdo do Encarte renderizado via JS -->
-      </div>
+      <div class="modal-body" id="encarteViewerBody"></div>
     </div>
   </div>
 
-  <!-- MODAL: Adicionar Produto / Oferta na Listagem -->
+  <!-- MODAL UNIFICADO: "Vi uma oferta" (Fotografar etiqueta -> OCR -> Conferir e enviar / Digitar preço) -->
   <div class="modal-overlay" id="tipModal" role="dialog" aria-labelledby="tipModalTitle">
-    <div class="modal-container" style="max-width: 480px;">
+    <div class="modal-container" style="max-width: 540px;">
       <div class="modal-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white;">
         <div class="modal-title" id="tipModalTitle" style="color: #34d399; font-weight: 800;">
-          ➕ Adicionar Produto na Lista
+          📸 Vi uma oferta no mercado
         </div>
         <button class="btn-close-modal" onclick="closeTipModal()" aria-label="Fechar Modal" style="color: white;">&times;</button>
       </div>
 
-      <div class="modal-body">
-        <form id="tipForm" name="ofertas-comunidade" method="POST" data-netlify="true" enctype="multipart/form-data"
-          onsubmit="submitCommunityTip(event)">
-          <input type="hidden" name="form-name" value="ofertas-comunidade">
+      <div class="modal-body" id="sawOfferModalBody">
+        <!-- Seletor de Modo: Fotografar Etiqueta (Principal) vs Digitar Preço (Alternativa) -->
+        <div id="sawOfferModeTabs" style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; margin-bottom: 14px;">
+          <button type="button" id="tabModePhoto" onclick="switchSawOfferMode('photo')"
+            style="background: #059669; color: white; border: 2px solid #059669; padding: 10px 12px; border-radius: 10px; font-weight: 800; font-size: 0.86rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            📸 Fotografar etiqueta
+          </button>
+          <button type="button" id="tabModeManual" onclick="switchSawOfferMode('manual')"
+            style="background: #f1f5f9; color: #334155; border: 1.5px solid #cbd5e1; padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 0.84rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+            ⌨️ Digitar preço
+          </button>
+        </div>
 
-          <div style="margin-bottom: 14px;">
-            <label style="display: block; font-weight: 800; font-size: 0.88rem; color: #0f172a; margin-bottom: 4px;">
-              1. 🛒 Produto (Nome, Marca e Peso/Volume): *
-            </label>
-            <input type="text" id="tipText" name="text"
-              placeholder="Ex: Leite Integral Capel 1L, Cerveja Heineken 473ml..." required
-              style="width: 100%; padding: 11px 12px; border-radius: 8px; border: 1.5px solid #94a3b8; font-size: 0.95rem; font-weight: 700; color: #0f172a;">
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; margin-bottom: 14px;">
-            <div>
-              <label style="display: block; font-weight: 800; font-size: 0.88rem; color: #0f172a; margin-bottom: 4px;">
-                2. 💰 Preço (R$): *
-              </label>
-              <input type="number" step="0.01" min="0.01" id="tipPrice" name="price" placeholder="Ex: 4.59" required
-                style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #059669; font-size: 1.05rem; font-weight: 800; color: #047857; background: #ecfdf5;">
+        <form id="tipForm" onsubmit="submitCommunityTip(event)">
+          <!-- PASSO 1 (MODO FOTO): Captura da Etiqueta e Leitura OCR -->
+          <div id="photoCaptureSection" style="margin-bottom: 14px; background: #f8fafc; border: 1.5px dashed #10b981; border-radius: 12px; padding: 14px;">
+            <div style="font-weight: 800; font-size: 0.88rem; color: #065f46; margin-bottom: 8px;">
+              1. Fotografe a etiqueta da gôndola (ou envie da galeria):
             </div>
 
-            <div>
-              <label style="display: block; font-weight: 800; font-size: 0.88rem; color: #0f172a; margin-bottom: 4px;">
-                3. 🏪 Supermercado: *
-              </label>
-              <select id="tipMarket" name="market"
-                style="width: 100%; padding: 11px 10px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-weight: 700; font-size: 0.88rem; color: #0f172a;">
-                <option value="atacadao">Atacadão Serra (BR-101)</option>
-                <option value="carone">Carone (Colina de Laranjeiras)</option>
-                <option value="extrabom">Extrabom (Montserrat)</option>
-                <option value="bh">Supermercados BH (Laranjeiras)</option>
-                <option value="assai">Assaí Atacadista</option>
-                <option value="casagrande">Rede Casagrande (Barcelona)</option>
-                <option value="atacado_vem">Atacado Vem (Norte-Sul)</option>
-              </select>
-            </div>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; margin-bottom: 14px;">
-            <div>
-              <label style="display: block; font-weight: 700; font-size: 0.8rem; color: #475569; margin-bottom: 4px;">
-                📂 Categoria:
-              </label>
-              <select id="tipCategory" name="category"
-                style="width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.84rem; font-weight: 600;">
-                <option value="auto">✨ Auto-detectar pelo nome</option>
-                <option value="mercearia">🌾 Mercearia & Matinais</option>
-                <option value="acougue">🥩 Açougue & Carnes</option>
-                <option value="laticinios">🧀 Laticínios & Frios</option>
-                <option value="hortifruti">🥦 Hortifrúti & Frutas</option>
-                <option value="bebidas">🥤 Bebidas & Cervejas</option>
-                <option value="limpeza">🧹 Limpeza & Casa</option>
-                <option value="higiene">🧴 Higiene & Perfumaria</option>
-              </select>
-            </div>
-            <div>
-              <label style="display: block; font-weight: 700; font-size: 0.8rem; color: #475569; margin-bottom: 4px;">
-                ⚖️ Unidade (Opcional):
-              </label>
-              <input type="text" id="tipUnit" name="unit" placeholder="Ex: 1kg, 1L, 473ml"
-                style="width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.84rem;">
-            </div>
-          </div>
-
-          <div style="margin-bottom: 14px;">
-            <label style="display: block; font-weight: 700; font-size: 0.8rem; color: #475569; margin-bottom: 6px;">📸 Foto da Etiqueta
-              / Produto (Opcional):</label>
-
-            <!-- Inputs de Arquivo Ocultos -->
-            <input type="file" id="tipPhotoFile" name="photo" accept="image/*"
-              onchange="handleTipPhotoSelect(event, 'gallery')" style="display: none;">
-            <input type="file" id="tipPhotoCamera" name="photo_camera" accept="image/*" capture="environment"
+            <input type="file" id="tipPhotoCamera" accept="image/*" capture="environment"
               onchange="handleTipPhotoSelect(event, 'camera')" style="display: none;">
+            <input type="file" id="tipPhotoFile" accept="image/*"
+              onchange="handleTipPhotoSelect(event, 'gallery')" style="display: none;">
 
-            <!-- Botões de Escolha Dupla -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-              <button type="button" onclick="document.getElementById('tipPhotoFile').click()"
-                style="background: #f8fafc; border: 1.5px dashed #059669; color: #047857; padding: 8px 6px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                <span>📁 Escolher Foto</span>
-              </button>
+            <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px;">
               <button type="button" onclick="document.getElementById('tipPhotoCamera').click()"
-                style="background: #ecfdf5; border: 1.5px solid #10b981; color: #065f46; padding: 8px 6px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                <span>📸 Usar Câmera</span>
+                style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; padding: 11px 10px; border-radius: 8px; font-weight: 800; font-size: 0.86rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                📸 Abrir Câmera
+              </button>
+              <button type="button" onclick="document.getElementById('tipPhotoFile').click()"
+                style="background: white; border: 1.5px solid #059669; color: #047857; padding: 11px 10px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                📁 Enviar da Galeria
               </button>
             </div>
 
+            <!-- Botões rápidos de teste de OCR com fotos reais de etiqueta do projeto -->
+            <div style="margin-top: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span style="font-size: 0.72rem; color: #64748b; font-weight: 700;">Testar leitura OCR em etiqueta real:</span>
+              <button type="button" onclick="simulatePhotoLabelOcr('Atacadao12.jpeg', 'FILÉ DE PEITO DE FRANGO SADIA 1KG R$ 16,90 NO CLUBE R$ 17,90 NORMAL')"
+                style="background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; cursor: pointer;">
+                🏷️ Etiqueta Clube + Normal
+              </button>
+              <button type="button" onclick="simulatePhotoLabelOcr('Atacadao20.jpeg', 'LEITE LONGA VIDA UHT CAPEL INTEGRAL 1L R$ 4,59')"
+                style="background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; cursor: pointer;">
+                🥛 Etiqueta Leite R$ 4,59
+              </button>
+            </div>
+
+            <!-- Preview da Foto + Status OCR -->
             <div id="photoPreviewContainer"
-              style="display: none; margin-top: 10px; text-align: center; background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0;">
-              <img id="photoPreviewImg" src="" alt="Pré-visualização da etiqueta"
-                style="max-height: 140px; border-radius: 8px; border: 2px solid #10b981; margin-top: 4px; object-fit: contain;">
-              <div id="photoPreviewBadge"
-                style="font-size: 0.76rem; color: #059669; font-weight: 700; margin-top: 4px;">✓ Foto selecionada com
-                sucesso!</div>
-              <button type="button" onclick="clearTipPhoto()"
-                style="margin-top: 6px; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">
-                🗑️ Remover Foto
-              </button>
+              style="display: none; margin-top: 12px; background: white; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1;">
+              <div style="display: flex; gap: 12px; align-items: center;">
+                <img id="photoPreviewImg" src="" alt="Pré-visualização da etiqueta"
+                  style="height: 84px; width: 84px; border-radius: 8px; border: 2px solid #10b981; object-fit: cover; flex-shrink: 0;">
+                <div style="flex: 1; text-align: left;">
+                  <div id="photoPreviewBadge" style="font-size: 0.8rem; color: #059669; font-weight: 800;">
+                    ✓ Etiqueta lida! Confira os dados abaixo.
+                  </div>
+                  <div id="ocrExtractedSummary" style="font-size: 0.74rem; color: #475569; margin-top: 3px;"></div>
+                  <div style="display: flex; gap: 6px; margin-top: 6px;">
+                    <button type="button" onclick="document.getElementById('tipPhotoCamera').click()"
+                      style="background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 4px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">
+                      🔄 Refazer foto
+                    </button>
+                    <button type="button" onclick="clearTipPhoto()"
+                      style="background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 4px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer;">
+                      🗑️ Remover
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div style="margin-bottom: 16px;">
-            <label style="display: block; font-weight: 700; font-size: 0.8rem; color: #475569; margin-bottom: 4px;">👤 Seu Nome (Opcional):</label>
-            <input type="text" id="tipAuthor" name="author" placeholder="Ex: Morador de Colina (Opcional)"
-              style="width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.85rem;">
+          <!-- TELA DE CONFERÊNCIA / CAMPOS OBRIGATÓRIOS (Produto, Preço e Filial) -->
+          <div style="margin-bottom: 12px;">
+            <label style="display: block; font-weight: 800; font-size: 0.86rem; color: #0f172a; margin-bottom: 4px;">
+              🏪 Filial (Unidade Física): *
+              <span id="branchAutoFillHint" style="font-size: 0.72rem; font-weight: 700; color: #059669;"></span>
+            </label>
+            <select id="tipMarket" name="market" required
+              style="width: 100%; padding: 10px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-weight: 700; font-size: 0.88rem; color: #0f172a;">
+              <option value="">-- Selecione a filial onde você está --</option>
+              <option value="extrabom">Extrabom — Colina de Laranjeiras (Loja 66 - Av. Braúna)</option>
+              <option value="carone">Carone — Colina de Laranjeiras (Av. Eldes Scherrer)</option>
+              <option value="atacadao">Atacadão — Serra (BR-101 Colina de Laranjeiras)</option>
+              <option value="atacado_vem">Atacado Vem — Serra (Rodovia Norte-Sul)</option>
+              <option value="bh">Supermercados BH — Laranjeiras</option>
+              <option value="assai">Assaí Atacadista — Serra (Civit)</option>
+              <option value="casagrande">Rede Casagrande — Barcelona</option>
+            </select>
           </div>
+
+          <div style="margin-bottom: 12px; position: relative;">
+            <label style="display: block; font-weight: 800; font-size: 0.86rem; color: #0f172a; margin-bottom: 4px;">
+              🛒 Produto (Sugestão do Catálogo ou Nome na Etiqueta): *
+            </label>
+            <input type="text" id="tipText" name="text" autocomplete="off"
+              placeholder="Ex: Ovo Dúzia, Leite Capel 1L, Filé de Peito Sadia 1kg..." required
+              oninput="onSawOfferProductInput(this.value)"
+              style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1.5px solid #94a3b8; font-size: 0.92rem; font-weight: 700; color: #0f172a;">
+            <input type="hidden" id="tipSelectedProductId" value="">
+            <div id="catalogSuggestionsDropdown"
+              style="display: none; background: white; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 4px; max-height: 150px; overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+            </div>
+          </div>
+
+          <!-- Preços: Preço Normal e Preço de Clube/Condição (Ambos exibidos quando presentes na etiqueta) -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+            <div>
+              <label style="display: block; font-weight: 800; font-size: 0.84rem; color: #0f172a; margin-bottom: 4px;">
+                💰 Preço Principal / Normal (R$): *
+              </label>
+              <input type="number" step="0.01" min="0.01" id="tipPrice" name="price" placeholder="Ex: 10.99" required
+                style="width: 100%; padding: 10px; border-radius: 8px; border: 1.5px solid #059669; font-size: 1rem; font-weight: 800; color: #047857; background: #ecfdf5;">
+            </div>
+            <div id="clubPriceFieldBox">
+              <label style="display: block; font-weight: 800; font-size: 0.84rem; color: #0369a1; margin-bottom: 4px;">
+                💳 Preço Clube / Cartão (Opcional):
+              </label>
+              <input type="number" step="0.01" min="0.01" id="tipClubPrice" placeholder="Ex: 8.99"
+                style="width: 100%; padding: 10px; border-radius: 8px; border: 1.5px solid #38bdf8; font-size: 1rem; font-weight: 800; color: #0369a1; background: #f0f9ff;">
+            </div>
+          </div>
+
+          <!-- Detalhes Adicionais (Colapsável no Modo Manual, Aberto quando OCR extrai detalhes) -->
+          <details id="sawOfferExtraDetails" style="margin-bottom: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px;">
+            <summary style="font-weight: 800; font-size: 0.82rem; color: #334155; cursor: pointer;">
+              ➕ Adicionar detalhes (Embalagem, Condição, Validade, Canal e Crédito)
+            </summary>
+            <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div>
+                  <label style="display: block; font-weight: 700; font-size: 0.76rem; color: #475569;">⚖️ Embalagem / Unidade:</label>
+                  <input type="text" id="tipUnit" placeholder="Ex: 12 un, 1kg, 500g"
+                    style="width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.82rem;">
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 700; font-size: 0.76rem; color: #475569;">📅 Validade na Etiqueta:</label>
+                  <input type="date" id="tipValidUntil"
+                    style="width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.82rem;">
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div>
+                  <label style="display: block; font-weight: 700; font-size: 0.76rem; color: #475569;">🏷️ Condição da Oferta:</label>
+                  <select id="tipConditionType"
+                    style="width: 100%; padding: 7px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.82rem; font-weight: 600;">
+                    <option value="normal">Preço normal de prateleira</option>
+                    <option value="club">Preço de Clube / Cartão da Loja</option>
+                    <option value="multi_buy">Leve Mais Pague Menos (Ex: 2 por R$ 10)</option>
+                    <option value="min_qty">Atacado (A partir de 3 un.)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 700; font-size: 0.76rem; color: #475569;">📡 Canal de Venda:</label>
+                  <select id="tipChannel"
+                    style="width: 100%; padding: 7px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.82rem; font-weight: 600;">
+                    <option value="physical">🏪 Loja Física (Gôndola)</option>
+                    <option value="app_exclusive">📱 Exclusivo no App</option>
+                    <option value="online_delivery">🚚 Site / Entrega</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; align-items: center;">
+                <div>
+                  <label style="display: block; font-weight: 700; font-size: 0.76rem; color: #475569;">👤 Seu Apelido (Opcional):</label>
+                  <input type="text" id="tipAuthor" placeholder="Padrão: Enviada por um vizinho"
+                    style="width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.82rem;">
+                </div>
+                <label style="font-size: 0.74rem; color: #334155; font-weight: 700; display: flex; align-items: center; gap: 5px; margin-top: 14px; cursor: pointer;">
+                  <input type="checkbox" id="tipConsentCredit">
+                  Autorizo exibir meu apelido
+                </label>
+              </div>
+            </div>
+          </details>
+
+          <!-- Confirmação Humana Obrigatória na Conferência -->
+          <label id="humanConfirmBox"
+            style="display: flex; align-items: center; gap: 8px; background: #ecfdf5; border: 1px solid #10b981; padding: 9px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; color: #065f46; margin-bottom: 12px; cursor: pointer;">
+            <input type="checkbox" id="tipHumanConfirmed" checked required>
+            <span>Confirmo que conferi o produto, a filial e o preço informados acima.</span>
+          </label>
 
           <button type="submit"
             style="width: 100%; background: linear-gradient(135deg, #10b981 0%, #047857 100%); color: white; border: none; padding: 13px; border-radius: 10px; font-weight: 800; font-size: 0.96rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);">
-            <span>➕ Inserir Produto na Listagem Agora</span>
+            <span>✅ Conferir e Publicar Oferta</span>
           </button>
         </form>
-      </div>
-    </div>
-  </div>
 
-  <!-- MODAL: Informar ou Corrigir Preço do Morador -->
-  <div class="modal-overlay" id="priceReportModal" role="dialog" aria-labelledby="priceReportTitle">
-    <div class="modal-container"
-      style="max-width: 460px; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);">
-      <div class="modal-header"
-        style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; padding: 16px 20px;">
-        <div class="modal-title" id="priceReportTitle"
-          style="color: #38bdf8; font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; gap: 8px;">
-          <span>📢</span> Informar Preço Real Encontrado
+        <!-- TELA PÓS-PUBLICAÇÃO: "Oferta publicada. Ajude um vizinho a encontrá-la." (Seção 8) -->
+        <div id="postPublishShareContainer" style="display: none; text-align: center; padding: 10px 4px;">
+          <!-- Preenchido via JS após publicação ou envio para revisão -->
         </div>
-        <button class="btn-close-modal" onclick="closePriceReportModal()" aria-label="Fechar Modal"
-          style="color: white; font-size: 1.5rem; background: transparent; border: none; cursor: pointer;">&times;</button>
-      </div>
-
-      <div class="modal-body" id="priceReportModalBody" style="padding: 20px;">
-        <!-- Preenchido dinamicamente via JS -->
       </div>
     </div>
   </div>
 
-  <!-- Scripts com Cache-Busting de Outubro/2026 -->
+  <!-- MODAL: Relatar "Preço divergente" (Suspende preço no cálculo e envia ao painel) -->
+  <div class="modal-overlay" id="priceReportModal" role="dialog" aria-labelledby="priceReportTitle">
+    <div class="modal-container" style="max-width: 460px; border-radius: 16px; overflow: hidden;">
+      <div class="modal-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; padding: 16px 20px;">
+        <div class="modal-title" id="priceReportTitle" style="color: #f87171; font-weight: 800; font-size: 1.05rem;">
+          ⚠️ Relatar Preço Divergente na Filial
+        </div>
+        <button class="btn-close-modal" onclick="closePriceReportModal()" aria-label="Fechar Modal" style="color: white;">&times;</button>
+      </div>
+      <div class="modal-body" id="priceReportModalBody" style="padding: 20px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Detalhe da Oferta & Link Compartilhado (?oferta=ID) -->
+  <div class="modal-overlay" id="offerDetailModal" role="dialog" aria-labelledby="offerDetailTitle">
+    <div class="modal-container" style="max-width: 520px; border-radius: 16px; overflow: hidden;">
+      <div class="modal-header" style="background: #0f172a; color: white; padding: 16px 20px;">
+        <div class="modal-title" id="offerDetailTitle" style="color: #34d399; font-weight: 800;">
+          🏷️ Detalhes da Oferta no Bairro
+        </div>
+        <button class="btn-close-modal" onclick="closeOfferDetailModal()" aria-label="Fechar Modal" style="color: white;">&times;</button>
+      </div>
+      <div class="modal-body" id="offerDetailModalBody" style="padding: 20px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: PAINEL ADMINISTRATIVO (Coleta, Revisão, Divergências, Vencidas, Patrocínio e Auditoria) -->
+  <div class="modal-overlay" id="adminPanelModal" role="dialog" aria-labelledby="adminPanelTitle">
+    <div class="modal-container" style="max-width: 980px; width: 95%; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-header" style="background: #0f172a; color: white; position: sticky; top: 0; z-index: 10;">
+        <div class="modal-title" id="adminPanelTitle" style="color: #38bdf8; font-weight: 800;">
+          ⚙️ Painel Administrativo — Coleta, Revisão, Correção e Piloto Colina
+        </div>
+        <button class="btn-close-modal" onclick="closeAdminPanelModal()" aria-label="Fechar Painel" style="color: white;">&times;</button>
+      </div>
+      <div class="modal-body" id="adminPanelModalBody" style="padding: 20px;"></div>
+    </div>
+  </div>
+
+  <!-- Scripts com Cache-Busting -->
   <script>
-    // Auto-limpeza de Service Worker e Cache antigo (Setembro -> Outubro/2026)
-    (async function forceClearLegacySeptemberCache() {
+    (async function forceClearLegacyCache() {
       try {
-        const MIGRATION_KEY = 'economiza_colina_oct2026_migrated_v5';
+        const MIGRATION_KEY = 'economiza_colina_dec2026_migrated_v11';
         if (!localStorage.getItem(MIGRATION_KEY)) {
           if ('caches' in window) {
             const keys = await caches.keys();
@@ -452,14 +552,14 @@
             await Promise.all(regs.map(r => r.unregister()));
           }
           localStorage.setItem(MIGRATION_KEY, 'true');
-          window.location.reload(true);
         }
       } catch (e) { }
     })();
   </script>
-  <script src="js/data.js?v=20261028_v5"></script>
-  <script src="js/cart.js?v=20261028_v5"></script>
-  <script src="js/app.js?v=20261028_v5"></script>
+  <script src="js/data.js?v=20261202_v2"></script>
+  <script src="js/catalog_engine.js?v=20261202_v2"></script>
+  <script src="js/cart.js?v=20261202_v2"></script>
+  <script src="js/app.js?v=20261202_v2"></script>
 </body>
 
 </html>

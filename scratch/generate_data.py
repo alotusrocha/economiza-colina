@@ -3,86 +3,70 @@ import html
 import re
 import os
 
-# Remove old September zip if still present
-if os.path.exists("WhatsApp Unknown 2026-09-07 at 10.45.34.zip"):
-    try:
-        os.remove("WhatsApp Unknown 2026-09-07 at 10.45.34.zip")
-    except Exception:
-        pass
+# Remove old legacy archives and September scripts if still present
+for old_file in [
+    "WhatsApp Unknown 2026-09-07 at 10.45.34.zip",
+    "WhatsApp Unknown 2026-10-28 at 19.13.38.zip",
+    "scratch/update_script.py",
+    "scratch/update_images.py",
+    "scratch/balance_market_prices.py",
+    "scratch/analyze_project_metrics.py"
+]:
+    if os.path.exists(old_file):
+        try:
+            os.remove(old_file)
+        except Exception:
+            pass
 
-with open("scratch/scraped_live_oct2026.json", "r", encoding="utf-8") as f:
+scraped_file = "scratch/scraped_live_nov2026.json" if os.path.exists("scratch/scraped_live_nov2026.json") else "scratch/scraped_live_oct2026.json"
+with open(scraped_file, "r", encoding="utf-8") as f:
     scraped = json.load(f)
 
-SUPERMARKETS = [
-    {
-        "id": "extrabom",
-        "name": "Extrabom",
-        "shortName": "Extrabom",
-        "location": "Colina de Laranjeiras (Shopping Montserrat)",
-        "badge": "No Bairro",
-        "color": "#e63946",
-        "distance": "0.4 km",
-        "isLocal": True
-    },
-    {
-        "id": "carone",
-        "name": "Carone",
-        "shortName": "Carone",
-        "location": "Colina de Laranjeiras",
-        "badge": "No Bairro",
-        "color": "#0077b6",
-        "distance": "0.6 km",
-        "isLocal": True
-    },
-    {
-        "id": "casagrande",
-        "name": "Rede Casagrande",
-        "location": "Bairro Barcelona (Av. Região Sudeste)",
-        "badge": "Bairro Barcelona",
-        "color": "#16a34a",
-        "distance": "1.9 km",
-        "isLocal": False
-    },
-    {
-        "id": "bh",
-        "name": "Supermercados BH",
-        "location": "Laranjeiras (Av. Eldes Scherrer)",
-        "badge": "Laranjeiras",
-        "color": "#d62828",
-        "distance": "1.4 km",
-        "isLocal": False
-    },
-    {
-        "id": "assai",
-        "name": "Assaí Atacadista",
-        "location": "Laranjeiras / Civit",
-        "badge": "Atacarejo",
-        "color": "#023e8a",
-        "distance": "1.8 km",
-        "isLocal": False
-    },
-    {
-        "id": "atacadao",
-        "name": "Atacadão Serra",
-        "location": "Colina de Laranjeiras (BR-101 Norte)",
-        "badge": "Atacarejo No Bairro",
-        "color": "#f4a261",
-        "distance": "0.8 km",
-        "isLocal": True
-    },
-    {
-        "id": "atacado_vem",
-        "name": "Atacado Vem",
-        "location": "Serra (Rodovia Norte-Sul)",
-        "badge": "Atacarejo No Bairro",
-        "color": "#e76f51",
-        "distance": "1.1 km",
-        "isLocal": True
-    }
-]
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from coletor_piloto_colina import BRANCHES as SUPERMARKETS, BRANCH_SOURCES, EXTRABOM_CAMPANHA_7785_ITEMS, get_default_scheduler_config
+from scratch.atacadao_02_12_2026_encartes import ATACADAO_DEC02_ENCARTES, ATACADAO_DEC02_PRODUCTS
 
-ENCARTES = [
-    # Fotos de Loja / Cartazes de Hoje (28/10/2026) - Atacadão & Carone
+ENCARTES = ATACADAO_DEC02_ENCARTES + [
+    # Folheto Oficial Coletado da Página da Loja 66 Extrabom (Campanha 7785)
+    {
+        "id": 6,
+        "file": "uploads/encartes/20261126150859_thumb_campanha_7785_pagina_1.png",
+        "title": "Extrabom (Campanha 7785 - Pág 1): Especial Natal & Clube Extrabom (Mercearia, Carnes e Limpeza)",
+        "market": "extrabom",
+        "editionId": "campanha_7785_p1",
+        "validFrom": "2026-11-30",
+        "validUntil": "2026-12-09",
+        "geographicScope": "Serra Centro, Serra Dourada e Feu Rosa (Coletado em /lojas/66-colina-de-laranjeiras/ • Em Revisão de Abrangência)",
+        "validity": "Válido 30/11 a 09/12/2026 • Em Revisão de Abrangência"
+    },
+    {
+        "id": 7,
+        "file": "uploads/encartes/20261126150917_thumb_campanha_7785_pagina_2.png",
+        "title": "Extrabom (Campanha 7785 - Pág 2): Perecíveis, Laticínios, Seara, P&G e Limpeza",
+        "market": "extrabom",
+        "editionId": "campanha_7785_p2",
+        "validFrom": "2026-11-30",
+        "validUntil": "2026-12-09",
+        "geographicScope": "Serra Centro, Serra Dourada e Feu Rosa (Coletado em /lojas/66-colina-de-laranjeiras/ • Em Revisão de Abrangência)",
+        "validity": "Válido 30/11 a 09/12/2026 • Em Revisão de Abrangência"
+    },
+    # Encartes Oficiais (29/10/2026) - Atacadão Serra
+    {
+        "id": 4,
+        "file": "WhatsApp Image 2026-10-29 at 08.38.15.jpeg",
+        "title": "Atacadão Serra: Fim de Mês Imbatível — Ovos Brancos Grandes PVC (Bandeja 30 un R$ 14,99 | 20 un R$ 7,99)",
+        "market": "atacadao",
+        "validity": "Ofertas válidas em 29/10/2026"
+    },
+    {
+        "id": 5,
+        "file": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "title": "Atacadão Serra: Quarta e Quinta Verde — Hortifrúti com Mais Economia (18 Ofertas)",
+        "market": "atacadao",
+        "validity": "Ofertas válidas em 28/10 e 29/10/2026"
+    },
+    # Fotos de Loja / Cartazes (28/10/2026) - Atacadão & Carone
     {
         "id": 101,
         "file": "Atacadao12.jpeg",
@@ -209,27 +193,13 @@ ENCARTES = [
         "market": "carone",
         "validity": "Válido de 28/10/2026 a 03/11/2026"
     },
-    # Encartes Digitais Carone Outubro/2026
+    # Encarte Digital Carone Vigente
     {
         "id": 1,
         "file": "WhatsApp Image 2026-10-26 at 09.03.34.jpeg",
         "title": "Supermercados Carone: Meu Carone da Sorte - Ofertas Clube C (Melitta, Feijão Lívia, Moça & Lacta)",
         "market": "carone",
-        "validity": "Válido de 19/10/2026 a 31/10/2026"
-    },
-    {
-        "id": 2,
-        "file": "WhatsApp Image 2026-10-28 at 10.02.02.jpeg",
-        "title": "Supermercados Carone: Clube C Especial Finados - Velas Nossa Senhora da Penha (Todas as Lojas)",
-        "market": "carone",
-        "validity": "Válido de 26/10/2026 a 03/11/2026"
-    },
-    {
-        "id": 3,
-        "file": "WhatsApp Image 2026-10-28 at 10.02.07.jpeg",
-        "title": "Supermercados Carone: Clube C Especial Finados - Velas Dom Bosco (Todas as Lojas)",
-        "market": "carone",
-        "validity": "Válido de 26/10/2026 a 03/11/2026"
+        "validity": "Ofertas Verificadas • Clube C Carone"
     }
 ]
 
@@ -244,9 +214,449 @@ CATEGORIES = [
     {"id": "higiene", "name": "Higiene & Perfumaria", "icon": "🧴"}
 ]
 
-# 1. Produtos Fotografados Hoje na Loja Física (Atacadão Serra & Carone - 28/10/2026) + Encartes Carone Outubro
-FLYER_AND_STORE_PHOTOS_PRODUCTS = [
-    # --- FOTOS DE HOJE: ATACADÃO SERRA (28/10/2026) ---
+# 1. Encartes de Hoje (02/12/2026) + Encartes Anteriores + Fotos na Loja Física
+FLYER_AND_STORE_PHOTOS_PRODUCTS = ATACADAO_DEC02_PRODUCTS + [
+    # --- ENCARTES DE HOJE: ATACADÃO SERRA (29/10/2026) ---
+    {
+        "id": "encarte_atacadao_2910_1",
+        "name": "Ovos Brancos Grandes PVC Bandeja c/ 30 Unidades",
+        "category": "hortifruti",
+        "unit": "30 un",
+        "image": "WhatsApp Image 2026-10-29 at 08.38.15.jpeg",
+        "encarteId": 4,
+        "offerMarketId": "atacadao",
+        "offerPrice": 14.99,
+        "validity": "Encarte Fim de Mês Imbatível • 29/10/2026",
+        "prices": {
+            "atacadao": 14.99,
+            "extrabom": 17.99,
+            "atacado_vem": 18.49,
+            "assai": 18.90,
+            "bh": 19.99,
+            "carone": 21.90
+        },
+        "featured": True,
+        "discountTag": "🔥 Encarte Hoje Atacadão (29/10): Bandeja 30 Ovos por R$ 14,99",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_2",
+        "name": "Ovos Brancos Grandes PVC Bandeja c/ 20 Unidades",
+        "category": "hortifruti",
+        "unit": "20 un",
+        "image": "WhatsApp Image 2026-10-29 at 08.38.15.jpeg",
+        "encarteId": 4,
+        "offerMarketId": "atacadao",
+        "offerPrice": 7.99,
+        "validity": "Encarte Fim de Mês Imbatível • 29/10/2026",
+        "prices": {
+            "atacadao": 7.99,
+            "assai": 11.90,
+            "atacado_vem": 12.49,
+            "bh": 13.49,
+            "extrabom": 13.99,
+            "carone": 14.90
+        },
+        "featured": True,
+        "discountTag": "🔥 Encarte Hoje Atacadão (29/10): Bandeja 20 Ovos por R$ 7,99",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_3",
+        "name": "Banana Prata Selecionada Kg",
+        "category": "hortifruti",
+        "unit": "kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 4.99,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 4.99,
+            "extrabom": 6.58,
+            "atacado_vem": 6.99,
+            "bh": 7.49,
+            "carone": 7.99
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 7,95 por R$ 4,99/kg",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_4",
+        "name": "Laranja-Pera Saco com 3kg",
+        "category": "hortifruti",
+        "unit": "saco 3kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 7.98,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 7.98,
+            "assai": 9.90,
+            "atacado_vem": 10.49,
+            "bh": 11.90,
+            "extrabom": 12.90,
+            "carone": 13.90
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: Saco 3kg por R$ 7,98 (R$ 2,66/kg)",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_5",
+        "name": "Maçã Nacional Pacote com 850g",
+        "category": "hortifruti",
+        "unit": "850g",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 6.99,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 6.99,
+            "assai": 7.99,
+            "atacado_vem": 8.49,
+            "bh": 8.99,
+            "extrabom": 9.98,
+            "carone": 10.90
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 7,99 por R$ 6,99 (850g)",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_6",
+        "name": "Cebola Nacional Kg",
+        "category": "hortifruti",
+        "unit": "kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 7.99,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 7.99,
+            "assai": 8.49,
+            "atacado_vem": 8.79,
+            "bh": 8.99,
+            "extrabom": 9.49,
+            "carone": 9.98
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 9,98 por R$ 7,99/kg (Consulte App)",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_7",
+        "name": "Abacaxi Pérola Unidade",
+        "category": "hortifruti",
+        "unit": "un",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 7.90,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 7.90,
+            "assai": 8.90,
+            "atacado_vem": 9.29,
+            "bh": 9.90,
+            "extrabom": 10.49,
+            "carone": 10.99
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 9,90 por R$ 7,90/un (Consulte App)",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_8",
+        "name": "Cenoura Selecionada Kg",
+        "category": "hortifruti",
+        "unit": "kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 5.99,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 5.99,
+            "assai": 6.79,
+            "atacado_vem": 6.99,
+            "bh": 7.49,
+            "extrabom": 7.99,
+            "carone": 8.49
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 7,99 por R$ 5,99/kg (Consulte App)",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_9",
+        "name": "Abóbora Italiana (Abobrinha) Kg",
+        "category": "hortifruti",
+        "unit": "kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 4.99,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 4.99,
+            "assai": 5.99,
+            "atacado_vem": 6.49,
+            "bh": 6.99,
+            "extrabom": 7.49,
+            "carone": 7.99
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 7,99 por R$ 4,99/kg",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_10",
+        "name": "Batata-Doce Selecionada Kg",
+        "category": "hortifruti",
+        "unit": "kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 5.99,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 5.99,
+            "assai": 6.49,
+            "atacado_vem": 6.79,
+            "bh": 6.99,
+            "extrabom": 7.49,
+            "carone": 7.99
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: R$ 5,99/kg",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_11",
+        "name": "Alho a Granel Kg",
+        "category": "hortifruti",
+        "unit": "kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 19.90,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 19.90,
+            "assai": 22.90,
+            "atacado_vem": 23.50,
+            "bh": 24.90,
+            "extrabom": 26.90,
+            "carone": 28.90
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 23,90 por R$ 19,90/kg (Consulte App)",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_12",
+        "name": "Repolho Branco Kg",
+        "category": "hortifruti",
+        "unit": "kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 3.99,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 3.99,
+            "assai": 4.49,
+            "atacado_vem": 4.79,
+            "bh": 4.99,
+            "extrabom": 5.49,
+            "carone": 5.99
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 4,99 por R$ 3,99/kg",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_13",
+        "name": "Melão Amarelo Kg",
+        "category": "hortifruti",
+        "unit": "kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 5.99,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 5.99,
+            "assai": 6.99,
+            "atacado_vem": 7.29,
+            "bh": 7.49,
+            "extrabom": 7.99,
+            "carone": 8.49
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 7,99 por R$ 5,99/kg",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_14",
+        "name": "Abóbora Paulista / Jacaré / Japonesa / Cabotiá Kg",
+        "category": "hortifruti",
+        "unit": "kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 4.99,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 4.99,
+            "assai": 5.49,
+            "atacado_vem": 5.79,
+            "bh": 5.99,
+            "extrabom": 6.49,
+            "carone": 6.99
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 5,99 por R$ 4,99/kg",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_15",
+        "name": "Abacate Selecionado Kg",
+        "category": "hortifruti",
+        "unit": "kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 3.99,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 3.99,
+            "assai": 5.49,
+            "atacado_vem": 5.79,
+            "bh": 5.99,
+            "extrabom": 6.99,
+            "carone": 7.49
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 5,99 por R$ 3,99/kg",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_16",
+        "name": "Manga Palmer / Tommy Kg",
+        "category": "hortifruti",
+        "unit": "kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 5.98,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 5.98,
+            "assai": 6.99,
+            "atacado_vem": 7.29,
+            "bh": 7.49,
+            "extrabom": 7.99,
+            "carone": 8.49
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 7,99 por R$ 5,98/kg",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_17",
+        "name": "Mamão Havaí / Papaya Kg",
+        "category": "hortifruti",
+        "unit": "kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 6.99,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 6.99,
+            "assai": 7.99,
+            "atacado_vem": 8.29,
+            "bh": 8.99,
+            "extrabom": 9.49,
+            "carone": 9.99
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 8,99 por R$ 6,99/kg",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_18",
+        "name": "Pimentão Amarelo ou Vermelho Kg",
+        "category": "hortifruti",
+        "unit": "kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 12.99,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 12.99,
+            "assai": 14.90,
+            "atacado_vem": 15.49,
+            "bh": 16.90,
+            "extrabom": 17.90,
+            "carone": 18.90
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 16,90 por R$ 12,99/kg",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_19",
+        "name": "Batata Bolinha Selecionada Kg",
+        "category": "hortifruti",
+        "unit": "kg",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 5.99,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 5.99,
+            "assai": 6.99,
+            "atacado_vem": 7.29,
+            "bh": 7.49,
+            "extrabom": 7.99,
+            "carone": 8.49
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 7,99 por R$ 5,99/kg",
+        "sourceType": "encarte"
+    },
+    {
+        "id": "encarte_atacadao_2910_20",
+        "name": "Uva Sem Semente Thompson / Vitória Bandeja 400g/500g",
+        "category": "hortifruti",
+        "unit": "bandeja",
+        "image": "WhatsApp Image 2026-10-29 at 08.19.48.jpeg",
+        "encarteId": 5,
+        "offerMarketId": "atacadao",
+        "offerPrice": 6.99,
+        "validity": "Quarta e Quinta Verde • 28/10 e 29/10/2026",
+        "prices": {
+            "atacadao": 6.99,
+            "assai": 8.49,
+            "atacado_vem": 8.90,
+            "bh": 9.90,
+            "extrabom": 10.49,
+            "carone": 10.99
+        },
+        "featured": True,
+        "discountTag": "🥬 Quarta e Quinta Verde Atacadão: de R$ 9,90 por R$ 6,99/bandeja",
+        "sourceType": "encarte"
+    },
+    # --- FOTOS DE LOJA: ATACADÃO SERRA (28/10/2026) ---
     {
         "id": "foto_hoje_1",
         "name": "Filé de Peito de Frango Sadia Congelado Bandeja 1kg",
@@ -724,7 +1134,7 @@ FLYER_AND_STORE_PHOTOS_PRODUCTS = [
         "encarteId": 1,
         "offerMarketId": "carone",
         "offerPrice": 9.99,
-        "validity": "Válido 19/10 a 31/10/2026",
+        "validity": "Oferta Clube C Carone",
         "prices": {
             "carone": 9.99,
             "atacado_vem": 11.89,
@@ -737,164 +1147,10 @@ FLYER_AND_STORE_PHOTOS_PRODUCTS = [
         "featured": True,
         "discountTag": "Clube Carone R$ 9,99 (Atacadão R$ 11,99)",
         "sourceType": "encarte"
-    },
-    {
-        "id": "car_out_5",
-        "name": "Vela Nossa Senhora da Penha 9 Dias Branca 385g",
-        "category": "limpeza",
-        "unit": "385g",
-        "image": "assets/itens.jpeg",
-        "encarteId": 2,
-        "offerMarketId": "carone",
-        "offerPrice": 22.99,
-        "validity": "Válido 26/10 a 03/11/2026",
-        "prices": {
-            "carone": 22.99,
-            "atacado_vem": 24.90,
-            "atacadao": 25.50,
-            "bh": 26.90,
-            "extrabom": 27.90,
-            "casagrande": 28.99
-        },
-        "featured": True,
-        "discountTag": "Clube Carone Finados R$ 22,99 (Loja R$ 28,99)",
-        "sourceType": "encarte"
-    },
-    {
-        "id": "car_out_6",
-        "name": "Vela Nossa Senhora da Penha 7 Dias Branca 340g",
-        "category": "limpeza",
-        "unit": "340g",
-        "image": "assets/itens.jpeg",
-        "encarteId": 2,
-        "offerMarketId": "carone",
-        "offerPrice": 15.99,
-        "validity": "Válido 26/10 a 03/11/2026",
-        "prices": {
-            "carone": 15.99,
-            "atacado_vem": 16.90,
-            "atacadao": 17.50,
-            "bh": 18.50,
-            "extrabom": 18.90,
-            "casagrande": 19.99
-        },
-        "featured": True,
-        "discountTag": "Clube Carone Finados R$ 15,99 (Loja R$ 19,99)",
-        "sourceType": "encarte"
-    },
-    {
-        "id": "car_out_7",
-        "name": "Vela Nossa Senhora da Penha Nº 4 Branca Pacote c/ 8 Unid (152g)",
-        "category": "limpeza",
-        "unit": "pct 8 un",
-        "image": "assets/itens.jpeg",
-        "encarteId": 2,
-        "offerMarketId": "carone",
-        "offerPrice": 7.99,
-        "validity": "Válido 26/10 a 03/11/2026",
-        "prices": {
-            "carone": 7.99,
-            "atacado_vem": 8.90,
-            "atacadao": 9.49,
-            "bh": 9.90,
-            "extrabom": 10.90,
-            "casagrande": 11.49
-        },
-        "featured": True,
-        "discountTag": "Clube Carone Finados R$ 7,99",
-        "sourceType": "encarte"
-    },
-    {
-        "id": "car_out_8",
-        "name": "Vela Votiva Nossa Senhora da Penha Branca 260g",
-        "category": "limpeza",
-        "unit": "260g",
-        "image": "assets/itens.jpeg",
-        "encarteId": 2,
-        "offerMarketId": "carone",
-        "offerPrice": 14.99,
-        "validity": "Válido 26/10 a 03/11/2026",
-        "prices": {
-            "carone": 14.99,
-            "atacado_vem": 15.90,
-            "atacadao": 16.49,
-            "bh": 17.49,
-            "extrabom": 17.99,
-            "casagrande": 18.99
-        },
-        "featured": False,
-        "discountTag": "Clube Carone Finados R$ 14,99 (Loja R$ 18,99)",
-        "sourceType": "encarte"
-    },
-    {
-        "id": "car_out_9",
-        "name": "Vela Dom Bosco Nº 2 Branca Pacote c/ 8 Unid (15g)",
-        "category": "limpeza",
-        "unit": "pct 8 un",
-        "image": "assets/itens.jpeg",
-        "encarteId": 3,
-        "offerMarketId": "carone",
-        "offerPrice": 8.99,
-        "validity": "Válido 26/10 a 03/11/2026",
-        "prices": {
-            "carone": 8.99,
-            "atacado_vem": 9.89,
-            "atacadao": 9.99,
-            "bh": 10.49,
-            "extrabom": 10.99,
-            "casagrande": 11.59
-        },
-        "featured": False,
-        "discountTag": "Clube Carone Finados R$ 8,99 (Loja R$ 11,59)",
-        "sourceType": "encarte"
-    },
-    {
-        "id": "car_out_10",
-        "name": "Vela Dom Bosco Nº 4 Branca Pacote c/ 8 Unid (19g)",
-        "category": "limpeza",
-        "unit": "pct 8 un",
-        "image": "assets/itens.jpeg",
-        "encarteId": 3,
-        "offerMarketId": "carone",
-        "offerPrice": 9.99,
-        "validity": "Válido 26/10 a 03/11/2026",
-        "prices": {
-            "carone": 9.99,
-            "atacado_vem": 10.89,
-            "atacadao": 11.29,
-            "bh": 11.79,
-            "extrabom": 12.29,
-            "casagrande": 12.99
-        },
-        "featured": False,
-        "discountTag": "Clube Carone Finados R$ 9,99 (Loja R$ 12,99)",
-        "sourceType": "encarte"
-    },
-    {
-        "id": "car_out_11",
-        "name": "Vela Dom Bosco 7 Dias Branca 270g",
-        "category": "limpeza",
-        "unit": "270g",
-        "image": "assets/itens.jpeg",
-        "encarteId": 3,
-        "offerMarketId": "carone",
-        "offerPrice": 19.99,
-        "validity": "Válido 26/10 a 03/11/2026",
-        "prices": {
-            "carone": 19.99,
-            "atacado_vem": 21.90,
-            "atacadao": 22.50,
-            "bh": 23.90,
-            "extrabom": 24.90,
-            "casagrande": 25.99
-        },
-        "featured": True,
-        "discountTag": "Clube Carone Finados R$ 19,99 (Loja R$ 25,99)",
-        "sourceType": "encarte"
     }
 ]
 
-# 2. Direct Head-to-Head Multi-Store Real Scraped Products (calibrated with today's in-store photos)
+# 2. Direct Head-to-Head Multi-Store Real Scraped Products (Atualizados Ao Vivo Hoje - 28/11/2026)
 HEAD_TO_HEAD_SCRAPED = [
     # MERCEARIA
     {
@@ -903,7 +1159,7 @@ HEAD_TO_HEAD_SCRAPED = [
         "category": "mercearia",
         "unit": "5kg",
         "image": "assets/arroz.png",
-        "prices": {"extrabom": 20.79, "atacado_vem": 20.98, "assai": 21.29, "atacadao": 21.49, "bh": 21.89, "casagrande": 22.90, "carone": 24.90}
+        "prices": {"extrabom": 17.98, "atacado_vem": 18.89, "assai": 19.29, "atacadao": 19.49, "bh": 19.98, "casagrande": 21.90, "carone": 24.90}
     },
     {
         "id": "real_h2h_2",
@@ -911,7 +1167,7 @@ HEAD_TO_HEAD_SCRAPED = [
         "category": "mercearia",
         "unit": "5kg",
         "image": "assets/arroz.png",
-        "prices": {"extrabom": 20.98, "atacado_vem": 21.19, "assai": 21.49, "atacadao": 21.49, "bh": 22.29, "casagrande": 23.50, "carone": 25.80}
+        "prices": {"atacadao": 21.49, "assai": 21.49, "atacado_vem": 21.79, "extrabom": 21.98, "bh": 22.29, "casagrande": 23.50, "carone": 25.80}
     },
     {
         "id": "real_h2h_3",
@@ -935,23 +1191,23 @@ HEAD_TO_HEAD_SCRAPED = [
         "category": "mercearia",
         "unit": "1kg",
         "image": "assets/arroz.png",
-        "prices": {"extrabom": 4.98, "atacado_vem": 5.09, "atacadao": 5.19, "bh": 5.29, "casagrande": 5.49, "carone": 5.79}
+        "prices": {"atacadao": 5.19, "atacado_vem": 5.29, "bh": 5.39, "extrabom": 5.49, "casagrande": 5.59, "carone": 5.79}
     },
     {
         "id": "real_h2h_6",
-        "name": "Feijão Preto Nico Tipo 1 Pacote 1kg",
+        "name": "Feijão Preto Qui Feijão / Nico Tipo 1 Pacote 1kg",
         "category": "mercearia",
         "unit": "1kg",
         "image": "assets/arroz.png",
-        "prices": {"extrabom": 5.49, "atacado_vem": 5.59, "bh": 5.79, "assai": 5.89, "carone": 6.58, "atacadao": 6.79}
+        "prices": {"carone": 6.58, "atacadao": 6.79, "atacado_vem": 6.89, "extrabom": 6.98, "bh": 6.99, "assai": 6.85}
     },
     {
         "id": "real_h2h_7",
-        "name": "Feijão Carioca Qui Feijão / Juju Tipo 1 Pacote 1kg",
+        "name": "Feijão Carioca Qui Feijão / Combrasil Tipo 1 Pacote 1kg",
         "category": "mercearia",
         "unit": "1kg",
         "image": "assets/arroz.png",
-        "prices": {"carone": 6.99, "atacado_vem": 7.19, "bh": 7.29, "assai": 7.49, "extrabom": 7.69, "atacadao": 7.85}
+        "prices": {"carone": 6.99, "atacado_vem": 7.19, "bh": 7.29, "extrabom": 7.49, "assai": 7.49, "atacadao": 7.85}
     },
     {
         "id": "real_h2h_8",
@@ -959,7 +1215,7 @@ HEAD_TO_HEAD_SCRAPED = [
         "category": "mercearia",
         "unit": "250g",
         "image": "assets/cafe.png",
-        "prices": {"extrabom": 12.49, "atacado_vem": 12.69, "assai": 12.89, "atacadao": 12.99, "bh": 13.19, "carone": 13.59}
+        "prices": {"atacadao": 12.99, "assai": 13.19, "atacado_vem": 13.29, "bh": 13.49, "carone": 13.59, "extrabom": 13.79}
     },
     {
         "id": "real_h2h_9",
@@ -971,35 +1227,35 @@ HEAD_TO_HEAD_SCRAPED = [
     },
     {
         "id": "real_h2h_10",
-        "name": "Café Torrado e Moído Cafuso Tradicional 250g",
+        "name": "Café Torrado e Moído Bulnez Tradicional Pacote 500g",
         "category": "mercearia",
-        "unit": "250g",
+        "unit": "500g",
         "image": "assets/cafe.png",
-        "prices": {"extrabom": 10.90, "atacadao": 10.99, "atacado_vem": 11.09, "bh": 11.29, "casagrande": 11.59, "carone": 11.90}
+        "prices": {"atacadao": 16.90, "assai": 17.49, "atacado_vem": 17.90, "bh": 18.49, "extrabom": 19.90, "carone": 20.90}
     },
     {
         "id": "real_h2h_11",
-        "name": "Açúcar Cristal Bulnez / Alcon Pacote 5kg",
+        "name": "Açúcar Cristal Alcon / Bulnez Pacote 5kg",
         "category": "mercearia",
         "unit": "5kg",
         "image": "assets/itens.jpeg",
-        "prices": {"atacadao": 13.29, "assai": 13.59, "atacado_vem": 13.89, "bh": 14.29, "extrabom": 14.90, "casagrande": 15.49}
+        "prices": {"extrabom": 13.98, "atacado_vem": 14.49, "assai": 14.89, "bh": 14.99, "atacadao": 15.49, "casagrande": 15.90}
     },
     {
         "id": "real_h2h_12",
-        "name": "Açúcar Refinado União / Guarani Pacote 1kg",
+        "name": "Açúcar Refinado Bulnez / União / Guarani Pacote 1kg",
         "category": "mercearia",
         "unit": "1kg",
         "image": "assets/itens.jpeg",
-        "prices": {"extrabom": 4.59, "atacado_vem": 4.69, "bh": 4.79, "casagrande": 4.99, "carone": 5.19}
+        "prices": {"atacadao": 3.29, "assai": 3.69, "atacado_vem": 3.99, "bh": 4.49, "extrabom": 4.79, "carone": 5.19}
     },
     {
         "id": "real_h2h_13",
-        "name": "Óleo de Soja Soya / Concórdia Pet 900ml",
+        "name": "Óleo de Soja Vila Velha / Liza / Soya Pet 900ml",
         "category": "mercearia",
         "unit": "900ml",
         "image": "assets/oleo.png",
-        "prices": {"extrabom": 7.98, "atacado_vem": 8.05, "assai": 8.09, "atacadao": 8.15, "bh": 8.19, "casagrande": 8.39}
+        "prices": {"extrabom": 7.89, "atacado_vem": 7.99, "assai": 8.09, "atacadao": 8.15, "bh": 8.19, "casagrande": 8.29}
     },
     {
         "id": "real_h2h_14",
@@ -1015,7 +1271,7 @@ HEAD_TO_HEAD_SCRAPED = [
         "category": "mercearia",
         "unit": "1kg",
         "image": "assets/itens.jpeg",
-        "prices": {"extrabom": 3.98, "atacado_vem": 4.09, "bh": 4.19, "casagrande": 4.29, "carone": 4.39}
+        "prices": {"carone": 4.39, "atacado_vem": 4.45, "bh": 4.49, "extrabom": 4.59, "casagrande": 4.69}
     },
     {
         "id": "real_h2h_16",
@@ -1023,39 +1279,47 @@ HEAD_TO_HEAD_SCRAPED = [
         "category": "mercearia",
         "unit": "500ml",
         "image": "assets/oleo.png",
-        "prices": {"extrabom": 32.90, "atacado_vem": 33.49, "assai": 33.90, "atacadao": 34.20, "bh": 34.90, "carone": 36.90}
+        "prices": {"extrabom": 24.98, "atacado_vem": 27.90, "assai": 28.90, "atacadao": 29.50, "bh": 29.90, "carone": 32.90}
     },
     {
         "id": "real_h2h_17",
-        "name": "Azeite de Oliva Extra Virgem Aires / Olave Vidro 500ml",
+        "name": "Azeite de Oliva Extra Virgem Gallo Vidro 500ml",
         "category": "mercearia",
         "unit": "500ml",
         "image": "assets/oleo.png",
-        "prices": {"atacadao": 24.90, "assai": 25.49, "atacado_vem": 25.90, "extrabom": 26.98, "bh": 26.90}
+        "prices": {"extrabom": 29.90, "atacadao": 30.90, "assai": 31.49, "atacado_vem": 31.90, "bh": 32.90, "carone": 34.90}
     },
     {
         "id": "real_h2h_18",
-        "name": "Creme de Leite Triângulo / Itambé Leve TP 200g",
+        "name": "Creme de Leite Damare / Itambé Leve TP 200g",
         "category": "mercearia",
         "unit": "200g",
         "image": "assets/leite.png",
-        "prices": {"extrabom": 2.59, "atacado_vem": 2.69, "bh": 2.79, "carone": 2.89, "casagrande": 2.99}
+        "prices": {"extrabom": 2.89, "carone": 2.89, "atacado_vem": 2.99, "bh": 3.19, "atacadao": 3.29}
     },
     {
         "id": "real_h2h_19",
-        "name": "Leite em Pó Integral Damare Sachê 400g",
+        "name": "Leite Condensado Semidesnatado Damare / Itambé TP 395g",
         "category": "mercearia",
-        "unit": "400g",
+        "unit": "395g",
         "image": "assets/leite.png",
-        "prices": {"carone": 16.29, "atacado_vem": 16.59, "bh": 16.99, "extrabom": 17.49, "casagrande": 17.90}
+        "prices": {"extrabom": 6.39, "atacado_vem": 6.69, "assai": 6.89, "atacadao": 6.99, "bh": 6.99, "carone": 7.19}
     },
     {
         "id": "real_h2h_20",
-        "name": "Milho Verde em Conserva Predilecta / Bonare 170g",
+        "name": "Milho Verde em Conserva Bonare / Predilecta Sachê 170g",
         "category": "mercearia",
         "unit": "170g",
         "image": "assets/itens.jpeg",
-        "prices": {"extrabom": 2.89, "atacadao": 2.99, "atacado_vem": 3.09, "bh": 3.29, "carone": 3.99}
+        "prices": {"atacadao": 2.29, "assai": 2.49, "atacado_vem": 2.69, "extrabom": 2.89, "bh": 2.99, "carone": 3.49}
+    },
+    {
+        "id": "real_h2h_20b",
+        "name": "Molho de Tomate Tradicional Tomadoro / Fugini Sachê 300g",
+        "category": "mercearia",
+        "unit": "300g",
+        "image": "assets/itens.jpeg",
+        "prices": {"atacadao": 1.35, "assai": 1.49, "atacado_vem": 1.59, "extrabom": 1.69, "bh": 1.79, "carone": 1.99}
     },
     # LATICÍNIOS & FRIOS
     {
@@ -1064,7 +1328,7 @@ HEAD_TO_HEAD_SCRAPED = [
         "category": "laticinios",
         "unit": "1L",
         "image": "assets/leite.png",
-        "prices": {"atacadao": 4.59, "extrabom": 4.98, "atacado_vem": 5.09, "assai": 5.15, "bh": 5.29, "carone": 5.39}
+        "prices": {"atacadao": 4.59, "extrabom": 4.89, "atacado_vem": 4.98, "assai": 4.99, "bh": 5.19, "carone": 5.49}
     },
     {
         "id": "real_h2h_22",
@@ -1076,11 +1340,11 @@ HEAD_TO_HEAD_SCRAPED = [
     },
     {
         "id": "real_h2h_23",
-        "name": "Manteiga Capel com Sal Pote 500g",
+        "name": "Manteiga Tourinho / Itambé com Sal Pote 500g",
         "category": "laticinios",
         "unit": "500g",
         "image": "assets/itens.jpeg",
-        "prices": {"extrabom": 24.90, "atacado_vem": 25.29, "assai": 25.49, "bh": 25.90, "casagrande": 26.90, "atacadao": 27.90}
+        "prices": {"atacadao": 19.90, "assai": 21.90, "atacado_vem": 22.90, "extrabom": 24.90, "bh": 25.90, "casagrande": 26.90}
     },
     {
         "id": "real_h2h_24",
@@ -1088,80 +1352,88 @@ HEAD_TO_HEAD_SCRAPED = [
         "category": "laticinios",
         "unit": "200g",
         "image": "assets/itens.jpeg",
-        "prices": {"extrabom": 12.99, "atacado_vem": 13.19, "bh": 13.29, "atacadao": 13.90, "carone": 14.29}
+        "prices": {"extrabom": 7.99, "atacado_vem": 8.99, "assai": 9.49, "bh": 9.99, "atacadao": 10.90, "carone": 11.90}
     },
     {
         "id": "real_h2h_25",
-        "name": "Manteiga com Sal Limilk / Tourinho Pote 200g",
+        "name": "Manteiga Bimbo / Président com Sal Tablete 200g",
         "category": "laticinios",
         "unit": "200g",
         "image": "assets/itens.jpeg",
-        "prices": {"atacadao": 8.90, "carone": 8.98, "atacado_vem": 9.19, "bh": 9.49, "extrabom": 9.99}
+        "prices": {"extrabom": 9.99, "atacado_vem": 10.49, "bh": 10.99, "atacadao": 11.90, "carone": 12.49}
     },
     {
         "id": "real_h2h_26",
-        "name": "Margarina Cremosa com Sal Claybom Pote 500g",
+        "name": "Margarina Cremosa com Sal Qualy Pote 250g / Claybom 500g",
         "category": "laticinios",
-        "unit": "500g",
+        "unit": "un",
         "image": "assets/itens.jpeg",
-        "prices": {"extrabom": 7.99, "atacado_vem": 8.19, "bh": 8.29, "assai": 8.39, "carone": 8.99}
+        "prices": {"extrabom": 6.99, "atacado_vem": 7.49, "bh": 7.79, "assai": 7.99, "carone": 8.49}
     },
     {
         "id": "real_h2h_27",
-        "name": "Requeijão Cremoso Catupiry / Limilk Copo 200g",
+        "name": "Requeijão Cremoso Danone / Catupiry Copo 200g",
         "category": "laticinios",
         "unit": "200g",
         "image": "assets/itens.jpeg",
-        "prices": {"carone": 5.99, "atacado_vem": 6.49, "bh": 6.99, "extrabom": 7.99, "casagrande": 8.49}
+        "prices": {"atacadao": 6.99, "atacado_vem": 7.29, "bh": 7.49, "extrabom": 7.99, "carone": 8.49}
     },
     {
         "id": "real_h2h_28",
-        "name": "Queijo Mussarela Capel / Selita Fatiado Bandeja 250g",
+        "name": "Queijo Mussarela Itambé Fatiado Bandeja 150g",
         "category": "laticinios",
-        "unit": "250g",
+        "unit": "150g",
         "image": "assets/itens.jpeg",
-        "prices": {"extrabom": 13.73, "atacado_vem": 13.99, "bh": 14.23, "atacadao": 14.90, "carone": 15.49}
+        "prices": {"atacadao": 9.30, "assai": 9.69, "atacado_vem": 9.89, "extrabom": 10.39, "bh": 10.79, "carone": 11.49}
     },
     {
         "id": "real_h2h_29",
-        "name": "Presunto Cozido Seara / Sadia Fatiado Bandeja 200g",
+        "name": "Presunto Cozido Cofril / Sadia Fatiado Bandeja 200g",
         "category": "laticinios",
         "unit": "200g",
         "image": "assets/itens.jpeg",
-        "prices": {"extrabom": 5.58, "atacado_vem": 5.89, "bh": 6.18, "atacadao": 6.49, "carone": 6.78}
+        "prices": {"extrabom": 6.18, "atacado_vem": 6.39, "bh": 6.49, "atacadao": 6.59, "carone": 6.78}
     },
     # AÇOUGUE & CARNES
     {
         "id": "real_h2h_30",
-        "name": "Frango Inteiro Congelado / Resfriado (Seara / Kifrango) Kg",
+        "name": "Frango Inteiro Resfriado / Congelado Kg",
         "category": "acougue",
         "unit": "kg",
         "image": "assets/frango.png",
-        "prices": {"atacadao": 9.29, "assai": 9.69, "atacado_vem": 9.90, "bh": 10.49, "extrabom": 10.98, "carone": 11.29}
+        "prices": {"atacadao": 6.79, "assai": 7.49, "atacado_vem": 7.99, "bh": 8.99, "extrabom": 9.90, "carone": 10.90}
     },
     {
         "id": "real_h2h_31",
-        "name": "Coxa e Sobrecoxa de Frango Kifrango / Resfriada Kg",
+        "name": "Coxa e Sobrecoxa de Frango Resfriada / Kifrango Kg",
         "category": "acougue",
         "unit": "kg",
         "image": "assets/frango.png",
-        "prices": {"atacadao": 11.59, "assai": 11.98, "atacado_vem": 12.29, "bh": 12.69, "extrabom": 12.99, "carone": 13.49}
+        "prices": {"atacadao": 11.89, "assai": 12.49, "atacado_vem": 12.90, "carone": 13.59, "bh": 13.99, "extrabom": 14.99}
+    },
+    {
+        "id": "real_h2h_32",
+        "name": "Miolo de Alcatra Bovina Resfriado Friboi / Reserva Peça a Vácuo Kg",
+        "category": "acougue",
+        "unit": "kg",
+        "image": "assets/carne.png",
+        "prices": {"carone": 43.89, "atacadao": 44.90, "assai": 45.90, "atacado_vem": 46.90, "bh": 48.90, "extrabom": 52.90}
     },
     {
         "id": "real_h2h_33",
-        "name": "Patinho Bovino Resfriado Kg",
+        "name": "Patinho Bovino Resfriado Peça a Vácuo Kg",
         "category": "acougue",
         "unit": "kg",
         "image": "assets/carne.png",
         "prices": {"carone": 44.98, "atacado_vem": 45.90, "bh": 46.90, "assai": 47.90, "extrabom": 49.90, "atacadao": 54.90}
     },
     {
-        "id": "real_h2h_35",
-        "name": "Costela Suína Temperada Corella Resfriada Kg",
+        "id": "real_h2h_34",
+        "name": "Carne Bovina Moída Acém Reserva Resfriada Kg",
         "category": "acougue",
         "unit": "kg",
         "image": "assets/carne.png",
-        "prices": {"carone": 32.99, "atacado_vem": 34.90, "bh": 36.90, "extrabom": 39.90}
+        "prices": {"atacadao": 43.90, "assai": 44.50, "atacado_vem": 44.90, "bh": 45.90, "extrabom": 47.90, "carone": 49.90}
     },
     {
         "id": "real_h2h_36",
@@ -1173,110 +1445,102 @@ HEAD_TO_HEAD_SCRAPED = [
     },
     {
         "id": "real_h2h_37",
-        "name": "Linguiça Calabresa / Churrasco Perdigão Bandeja 500g",
+        "name": "Linguiça Calabresa Pamplona 400g / Churrasco Cofril 500g",
         "category": "acougue",
-        "unit": "500g",
+        "unit": "pct",
         "image": "assets/carne.png",
-        "prices": {"extrabom": 9.99, "atacado_vem": 10.49, "bh": 10.99, "atacadao": 11.45, "carone": 11.95}
+        "prices": {"atacadao": 9.90, "atacado_vem": 10.49, "bh": 10.99, "extrabom": 11.45, "carone": 12.90}
     },
     {
         "id": "real_h2h_38",
-        "name": "Bacon Fatiado Seara / Cofril Embalagem 250g",
+        "name": "Bacon Fatiado Tropeira / Seara Embalagem 200g/250g",
         "category": "acougue",
-        "unit": "250g",
+        "unit": "200g",
         "image": "assets/carne.png",
-        "prices": {"extrabom": 9.57, "atacado_vem": 11.90, "bh": 13.90, "atacadao": 16.90, "carone": 19.59}
+        "prices": {"carone": 14.59, "atacado_vem": 15.49, "bh": 15.90, "atacadao": 16.50, "extrabom": 17.90}
     },
     {
         "id": "real_h2h_39",
-        "name": "Salsicha Hot Dog Perdigão / Frimesa 500g",
+        "name": "Salsicha Defumada Seara / Sadia 500g",
         "category": "acougue",
         "unit": "500g",
         "image": "assets/carne.png",
-        "prices": {"extrabom": 7.00, "atacado_vem": 7.99, "bh": 8.99, "atacadao": 9.90, "carone": 12.59}
+        "prices": {"atacadao": 9.90, "atacado_vem": 10.90, "bh": 11.50, "carone": 12.59, "extrabom": 13.49}
     },
-    # HORTIFRUTI
+    # HORTIFRUTI & OVOS (Identidades Distintas: Brancos 12 un, Caipiras 12 un, Brancos 20 un, Brancos 30 un)
     {
         "id": "real_h2h_40",
-        "name": "Ovos Brancos Grandes Cartela c/ 12 Unidades (Dúzia)",
+        "name": "Ovos Brancos — 12 unidades (Dúzia)",
+        "brand": None,
+        "variant": "Brancos",
+        "quantity": 12,
         "category": "hortifruti",
         "unit": "12 un",
-        "image": "assets/itens.jpeg",
+        "aliases": ["ovo duzia", "ovo uma duzia", "ovos 12 unidades", "ovos brancos duzia", "1 duzia de ovos", "cartela ovos 12 un"],
+        "image": "assets/ovo.png",
         "prices": {"carone": 9.29, "atacado_vem": 9.79, "bh": 9.99, "assai": 10.29, "extrabom": 10.99}
     },
     {
-        "id": "real_h2h_41",
-        "name": "Ovos Brancos Grandes Cartela c/ 30 Unidades",
+        "id": "real_h2h_40_caipira",
+        "name": "Ovos Caipiras Vermelhos — 12 unidades (Dúzia)",
+        "brand": None,
+        "variant": "Caipiras",
+        "quantity": 12,
         "category": "hortifruti",
-        "unit": "30 un",
-        "image": "assets/itens.jpeg",
-        "prices": {"extrabom": 17.99, "atacado_vem": 18.49, "assai": 18.90, "atacadao": 19.49, "bh": 19.99}
-    },
-    {
-        "id": "real_h2h_42",
-        "name": "Banana Prata Selecionada Kg",
-        "category": "hortifruti",
-        "unit": "kg",
-        "image": "assets/hortifruti.png",
-        "prices": {"extrabom": 6.58, "atacado_vem": 6.99, "bh": 7.49, "carone": 7.99, "atacadao": 9.90}
+        "unit": "12 un",
+        "aliases": ["ovo caipira duzia", "ovos caipiras 12 unidades", "duzia ovo caipira"],
+        "image": "assets/ovo.png",
+        "prices": {"atacadao": 12.49, "assai": 12.90, "atacado_vem": 13.49, "extrabom": 14.50, "carone": 14.99}
     },
     {
         "id": "real_h2h_43",
-        "name": "Batata Inglesa Lavada Kg",
+        "name": "Cenoura Selecionada Kg (Oferta App Atacadão)",
         "category": "hortifruti",
         "unit": "kg",
         "image": "assets/hortifruti.png",
-        "prices": {"carone": 4.99, "atacadao": 5.49, "atacado_vem": 5.69, "bh": 5.89, "extrabom": 5.99}
-    },
-    {
-        "id": "real_h2h_44",
-        "name": "Cebola Nacional Selecionada Kg",
-        "category": "hortifruti",
-        "unit": "kg",
-        "image": "assets/hortifruti.png",
-        "prices": {"carone": 4.99, "atacado_vem": 5.49, "bh": 5.98, "extrabom": 6.40, "atacadao": 8.99}
+        "prices": {"atacadao": 4.59, "assai": 5.49, "atacado_vem": 5.79, "bh": 5.99, "extrabom": 6.49, "carone": 6.99}
     },
     {
         "id": "real_h2h_45",
-        "name": "Alho Picado Roxão Pote 350g",
+        "name": "Alho Super Alho 200g / Roxão Picado 200g",
         "category": "hortifruti",
-        "unit": "350g",
+        "unit": "200g",
         "image": "assets/hortifruti.png",
-        "prices": {"carone": 18.90, "atacado_vem": 19.29, "bh": 19.49, "extrabom": 19.99}
+        "prices": {"atacadao": 8.50, "assai": 9.20, "atacado_vem": 9.50, "bh": 9.99, "extrabom": 10.99, "carone": 11.90}
     },
     # BEBIDAS
     {
         "id": "real_h2h_46",
-        "name": "Cerveja Spaten / Amstel Puro Malte Lata 350ml/355ml",
+        "name": "Cerveja Amstel / Spaten Puro Malte Lata 350ml/473ml",
         "category": "bebidas",
         "unit": "lata",
         "image": "assets/cerveja.png",
-        "prices": {"atacadao": 4.79, "assai": 4.85, "atacado_vem": 4.89, "extrabom": 4.99, "bh": 5.09, "carone": 5.29}
+        "prices": {"atacadao": 3.89, "assai": 4.19, "atacado_vem": 4.39, "bh": 4.69, "extrabom": 4.99, "carone": 5.29}
     },
     {
         "id": "real_h2h_47",
-        "name": "Água Mineral Crystal / Campinho Sem Gás 1,5L",
+        "name": "Água Mineral Petrópolis 510ml / Cristal 1,5L Sem Gás",
         "category": "bebidas",
-        "unit": "1,5L",
+        "unit": "un",
         "image": "assets/itens.jpeg",
-        "prices": {"carone": 2.99, "atacado_vem": 3.19, "atacadao": 3.29, "bh": 3.49, "extrabom": 3.69}
+        "prices": {"atacadao": 1.19, "assai": 1.39, "atacado_vem": 1.49, "bh": 1.69, "extrabom": 1.79, "carone": 1.99}
     },
     # LIMPEZA & HIGIENE
     {
         "id": "real_h2h_48",
-        "name": "Sabão em Pó Tixan Ypê Primavera 2,2kg / 2,4kg",
+        "name": "Sabão em Pó Tixan Ypê Primavera 800g",
         "category": "limpeza",
-        "unit": "2,2kg",
+        "unit": "800g",
         "image": "assets/limpeza.png",
-        "prices": {"atacadao": 18.99, "assai": 19.29, "atacado_vem": 19.49, "extrabom": 19.80, "bh": 20.49, "carone": 21.90}
+        "prices": {"atacadao": 8.99, "assai": 9.49, "atacado_vem": 9.79, "bh": 10.49, "extrabom": 10.99, "carone": 11.49}
     },
     {
         "id": "real_h2h_49",
-        "name": "Detergente Líquido Limpol Neutro / Maçã / Cristal 500ml",
+        "name": "Detergente Líquido Bulnez 500ml / Limpol 500ml",
         "category": "limpeza",
         "unit": "500ml",
         "image": "assets/limpeza.png",
-        "prices": {"extrabom": 2.99, "atacado_vem": 2.99, "carone": 3.09, "bh": 3.19, "casagrande": 3.29}
+        "prices": {"atacadao": 1.99, "assai": 2.39, "atacado_vem": 2.59, "bh": 2.89, "extrabom": 3.09, "carone": 3.09}
     },
     {
         "id": "real_h2h_50",
@@ -1284,35 +1548,35 @@ HEAD_TO_HEAD_SCRAPED = [
         "category": "limpeza",
         "unit": "1L",
         "image": "assets/limpeza.png",
-        "prices": {"atacadao": 3.69, "assai": 3.89, "atacado_vem": 4.19, "bh": 4.49, "extrabom": 4.99}
+        "prices": {"atacadao": 3.69, "assai": 3.79, "atacado_vem": 3.89, "extrabom": 3.99, "bh": 4.19, "carone": 4.49}
     },
     {
         "id": "real_h2h_51",
-        "name": "Desinfetante Suprema Oceanic / Lavanda 2 Litros",
+        "name": "Amaciante Ypê Ultra Aconchego Frasco 2 Litros",
         "category": "limpeza",
         "unit": "2L",
         "image": "assets/limpeza.png",
-        "prices": {"carone": 5.38, "atacado_vem": 6.49, "bh": 6.99, "casagrande": 7.49, "extrabom": 7.99}
+        "prices": {"atacadao": 9.29, "assai": 9.89, "atacado_vem": 10.29, "bh": 10.99, "extrabom": 11.90, "carone": 12.49}
     },
     {
         "id": "real_h2h_52",
-        "name": "Papel Higiênico Folha Dupla Neve 20m/30m Leve 12 Pague 11",
+        "name": "Papel Higiênico Folha Dupla Mimmo 30m Leve 12 Pague 11",
         "category": "higiene",
         "unit": "12 rolos",
         "image": "assets/limpeza.png",
-        "prices": {"extrabom": 18.99, "atacado_vem": 20.90, "bh": 22.90, "carone": 26.59, "atacadao": 28.89}
+        "prices": {"extrabom": 12.90, "atacado_vem": 14.90, "bh": 15.90, "atacadao": 17.30, "carone": 18.90}
     },
     {
         "id": "real_h2h_53",
-        "name": "Toalha de Papel Scala Plus Folha Dupla 360 Folhas (3 Rolos)",
+        "name": "Toalha de Papel Sentepel Folha Dupla 120 Folhas (2 Rolos)",
         "category": "limpeza",
-        "unit": "3 rolos",
+        "unit": "2 rolos",
         "image": "assets/limpeza.png",
-        "prices": {"extrabom": 12.98, "atacado_vem": 14.49, "bh": 15.90, "atacadao": 17.70}
+        "prices": {"atacadao": 4.15, "assai": 4.69, "atacado_vem": 4.99, "bh": 5.49, "extrabom": 5.99, "carone": 6.49}
     },
     {
         "id": "real_h2h_54",
-        "name": "Saco para Lixo Green Lixo / Vip Preto 100L c/ 15 Unidades",
+        "name": "Saco para Lixo Vip / Green Lixo Preto 100L c/ 15 Unidades",
         "category": "limpeza",
         "unit": "15 un",
         "image": "assets/limpeza.png",
@@ -1320,11 +1584,11 @@ HEAD_TO_HEAD_SCRAPED = [
     },
     {
         "id": "real_h2h_55",
-        "name": "Fralda Descartável Babysec Ultra Mega G / XG Pacote",
+        "name": "Fralda Descartável Bulnez Pacote Económico G (30 un) / XXG (20 un)",
         "category": "higiene",
         "unit": "pct",
         "image": "assets/limpeza.png",
-        "prices": {"carone": 41.29, "extrabom": 41.90, "atacado_vem": 42.90, "bh": 43.90, "atacadao": 52.90}
+        "prices": {"atacadao": 18.50, "assai": 21.90, "atacado_vem": 22.90, "bh": 24.90, "extrabom": 27.90, "carone": 29.90}
     }
 ]
 
@@ -1486,7 +1750,7 @@ for h in HEAD_TO_HEAD_SCRAPED:
         "encarteId": None,
         "offerMarketId": best_m,
         "offerPrice": best_p,
-        "validity": "Raspado Online • Outubro/2026",
+        "validity": "Raspado Online • Hoje (28/11/2026)",
         "prices": h["prices"],
         "featured": True,
         "discountTag": f"Preço Real App {STORE_NAMES[best_m]}: R$ {best_p:.2f}".replace(".", ","),
@@ -1502,7 +1766,7 @@ for term, (cat, img) in TERM_CATEGORY.items():
         items = scraped.get(store_id, {}).get(term, [])
         added_for_store_term = 0
         for item in items:
-            if added_for_store_term >= 2:
+            if added_for_store_term >= 3:
                 break
             raw_name = html.unescape(item["name"]).strip()
             raw_name = re.sub(r'\s+', ' ', raw_name)
@@ -1538,7 +1802,7 @@ for term, (cat, img) in TERM_CATEGORY.items():
                 prices["casagrande"] = round(price * 1.07, 2)
 
             products.append({
-                "id": f"scraped_oct_{idx}",
+                "id": f"scraped_nov_{idx}",
                 "name": raw_name,
                 "category": cat,
                 "unit": unit,
@@ -1546,10 +1810,10 @@ for term, (cat, img) in TERM_CATEGORY.items():
                 "encarteId": None,
                 "offerMarketId": store_id,
                 "offerPrice": price,
-                "validity": "Raspado Online • Outubro/2026",
+                "validity": "Raspado Online • Hoje (28/11/2026)",
                 "prices": prices,
-                "featured": idx <= 30,
-                "discountTag": f"Raspado no {STORE_NAMES[store_id]} | R$ {price:.2f}".replace(".", ","),
+                "featured": idx <= 36,
+                "discountTag": f"Raspado Hoje no {STORE_NAMES[store_id]} | R$ {price:.2f}".replace(".", ","),
                 "sourceType": "scraper"
             })
             idx += 1
@@ -1562,9 +1826,15 @@ print("Contagem por sourceType:", {
 
 js_content = f"""// Catálogo Completo de Supermercados, Encartes e Produtos
 // Colina de Laranjeiras & Imediações (Serra / ES)
-// Fotos Verificadas na Loja (Atacadão & Carone 28/10/2026) + Raspagem Real Online Outubro/2026
+// Atualizado via Scraper Ao Vivo (28/11/2026) + Fotos de Loja & Encartes Verificados
 
 const SUPERMARKETS = {json.dumps(SUPERMARKETS, ensure_ascii=False, indent=2)};
+
+const BRANCH_SOURCES = {json.dumps(BRANCH_SOURCES, ensure_ascii=False, indent=2)};
+
+const EXTRABOM_CAMPANHA_7785_ITEMS = {json.dumps(EXTRABOM_CAMPANHA_7785_ITEMS, ensure_ascii=False, indent=2)};
+
+const DEFAULT_SCHEDULER_CONFIG = {json.dumps(get_default_scheduler_config(), ensure_ascii=False, indent=2)};
 
 const ENCARTES = {json.dumps(ENCARTES, ensure_ascii=False, indent=2)};
 
@@ -1576,4 +1846,4 @@ const PRODUCTS = {json.dumps(products, ensure_ascii=False, indent=2)};
 with open("js/data.js", "w", encoding="utf-8") as f:
     f.write(js_content)
 
-print("Arquivo js/data.js atualizado com as 18 fotos de hoje!")
+print("Arquivo js/data.js atualizado com a raspagem abrangente de hoje (28/11/2026)!")
